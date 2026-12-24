@@ -39,4 +39,5 @@ cd Fenestra
 - 未经明确确认，不生成或刷写相机固件。
 
 ## 分析记录
+- [开发避坑规则](docs/dev-safety-rules.md)（改固件前先读）
 - [Ghidra 分析结果（2026-12-24）](docs/ghidra-analysis-2026-12-24.md)
