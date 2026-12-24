@@ -1,0 +1,15 @@
+# 固件、密钥、第三方源码和分析数据库一律不入库
+/firmware/
+/refs/
+/ghidra/
+/Fenestra/
+build/
+*.bin
+*.bi
+*.BIN
+*key*.json
+sig_*.json
+*.pem
+.venv/
+__pycache__/
+.DS_Store
