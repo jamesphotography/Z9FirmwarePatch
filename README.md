@@ -84,3 +84,6 @@ cd Fenestra
 - [模拟器搭建与验证](docs/emulator.md)
 - [开发避坑规则](docs/dev-safety-rules.md)（改固件前先读）
 - [Ghidra 分析结果（2026-12-24）](docs/ghidra-analysis-2026-12-24.md)
+
+## 许可与署名
+本项目整体继承并采用 **GPL-3.0-only** 许可（详见 [LICENSE](LICENSE)），并保留所有上游项目（`NikonFirmwarePatch`、`z9-firmware-toolkit` 等）的版权与许可声明（详见 [NOTICE.md](NOTICE.md)）。本仓库不包含任何尼康官方固件或密钥。
