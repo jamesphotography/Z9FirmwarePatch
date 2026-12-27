@@ -1,0 +1,12 @@
+{
+  "camera": "Nikon Z 9",
+  "firmware": "C 5.32",
+  "filename": "Z_9_0532.bin",
+  "bytes": 101846611,
+  "sha256": "2f13e75d38cd5b65da5b1f21a7828bc8a65ab17dc4c1b435b040ee62d2ed1d81",
+  "eg_module": "eg1990_053200.bi",
+  "eg_offset": 581876,
+  "eg_bytes": 81823631,
+  "eg_sha256": "979fc8c5a46b3be8a998d5defb8be916d766ef85428744ba0bc47a1cb0ba9a66",
+  "identity": "05.32.00"
+}

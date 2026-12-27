@@ -4,6 +4,7 @@
 /ghidra/
 /Fenestra/
 build/
+out/
 *.bin
 *.bi
 *.BIN

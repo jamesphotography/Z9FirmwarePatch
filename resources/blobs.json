@@ -1,0 +1,51 @@
+{
+  "raw-precapture": {
+    "file": "raw-precapture.z9p.gz",
+    "entries": 4367,
+    "bytes": 48994,
+    "gz_bytes": 56377,
+    "sha256": "63874ef0b2cd30571d3de94d7f2e3147dcae21827799c3edbfcef75f50f27a97"
+  },
+  "string-pool": {
+    "file": "string-pool.z9p.gz",
+    "entries": 3,
+    "bytes": 380430,
+    "gz_bytes": 169090,
+    "sha256": "baf49d30ee075cda70ebe10efeb05551905ecd38501841164224850ce66daa24"
+  },
+  "af-models": {
+    "file": "af-models.z9p.gz",
+    "entries": 7,
+    "bytes": 8807106,
+    "gz_bytes": 6935622,
+    "sha256": "e73e26cf7e65e0a2fd66c2711f450f7fc1c9c2b64a061ee3f71426998e2dcbeb"
+  },
+  "video-quality": {
+    "file": "video-quality.z9p.gz",
+    "entries": 30,
+    "bytes": 16028,
+    "gz_bytes": 4062,
+    "sha256": "9d80e513c0b94be3ce796d5b2ffad708207a314b264c0e4234a10bc2b118262c"
+  },
+  "log-colour": {
+    "file": "log-colour.z9p.gz",
+    "entries": 26,
+    "bytes": 10976,
+    "gz_bytes": 4841,
+    "sha256": "5229febdfacb43474d4d078d45cf1da5387f7eed087173db09ede5eadb1226a8"
+  },
+  "open-gate": {
+    "file": "open-gate.z9p.gz",
+    "entries": 235,
+    "bytes": 9156,
+    "gz_bytes": 6001,
+    "sha256": "92f625e8b91522431679aaef6e066281b05e3be177d979c6f698f896bfb461e3"
+  },
+  "open-gate-fix": {
+    "file": "open-gate-fix.z9p.gz",
+    "entries": 241,
+    "bytes": 9180,
+    "gz_bytes": 6298,
+    "sha256": "ea43b468956563a08fe315eda5c98a81511abd06718b5d748f4f3087736842ba"
+  }
+}
