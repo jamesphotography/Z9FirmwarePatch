@@ -9,7 +9,6 @@ from patches.z9.image import (
     COPYBOUND_CAVE,
     COPYBOUND_HI_OFF,
     COPYBOUND_LO_OFF,
-    COPYBOUND_PRECAPTURE,
     COPYBOUND_STOCK,
     Image,
     PUBLIC_VERSION_OFFSET,
@@ -28,7 +27,7 @@ FEATURES = (
     "open-gate-fix",
 )
 
-CAVE_FEATURES = frozenset(("video-quality", "log-colour", "open-gate", "open-gate-fix"))
+CAVE_FEATURES = frozenset(("raw-precapture", "video-quality", "log-colour", "open-gate", "open-gate-fix"))
 
 FEATURE_INFO = {
     "raw-precapture": {
@@ -104,10 +103,8 @@ def compatibility(eg: bytes, features: list[str] | tuple[str, ...]) -> tuple[dic
     ident = eg[VERSION_STRING_OFFSETS[0] + 4 : VERSION_STRING_OFFSETS[0] + 12].decode("ascii")
     require(ident == STOCK_IDENTITY, f"Unexpected stock identity: {ident}")
     needs_pool = any(FEATURE_INFO[f]["needs_string_pool"] for f in chosen)
-    if needs_pool:
+    if any(f in CAVE_FEATURES for f in chosen):
         copybound = "0x40C00000"
-    elif "raw-precapture" in chosen:
-        copybound = "0x408CF900"
     else:
         copybound = "0x408C2570 (stock)"
     return (
@@ -145,9 +142,6 @@ def _apply_copy_bound(img: Image, chosen: list[str]) -> dict:
     if needs_cave:
         target = COPYBOUND_CAVE
         end_va = "0x40C00000"
-    elif "raw-precapture" in chosen:
-        target = COPYBOUND_PRECAPTURE
-        end_va = "0x408CF900"
     else:
         return {"end": "0x408C2570", "modified": False}
 

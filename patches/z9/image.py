@@ -27,11 +27,12 @@ PUBLIC_VERSION_OFFSET = 0xEB66F8
 VERSION_STRING_OFFSETS = (0x14A4A8C, 0x4D2049F, 0x4E08780)
 
 # Cold-start copy bound sites (eg+0x1029CA0..0x1029CA8, VA 0x41189CA0..0x41189CA8).
+# base_v3's own bound, 0x408CF900, is 136 bytes short of its injected code: 05.92 used it
+# and bricked a real Z9. Every feature that injects code must use COPYBOUND_CAVE.
 COPYBOUND_LO_OFF = 0x1029CA0
 COPYBOUND_HI_OFF = 0x1029CA4
 COPYBOUND_STOCK = (0xD284AE08, 0xF2A81188)  # 0x408C2570 (C5.32 stock)
-COPYBOUND_PRECAPTURE = (0xD29F2008, 0xF2A81188)  # 0x408CF900 (base_v3)
-COPYBOUND_CAVE = (0xD2800008, 0xF2A81808)  # 0x40C00000 (FINAL35 / FINAL40)
+COPYBOUND_CAVE = (0xD2800008, 0xF2A81808)  # 0x40C00000 (all code-injecting features)
 
 
 def public_words(version: str) -> bytes:

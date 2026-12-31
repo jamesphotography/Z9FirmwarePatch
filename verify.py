@@ -34,7 +34,9 @@ ORDER = (
     "open-gate",
     "open-gate-fix",
 )
-CAVE_FEATURES = frozenset(("video-quality", "log-colour", "open-gate", "open-gate-fix"))
+POOL_FEATURES = frozenset(("video-quality", "log-colour", "open-gate", "open-gate-fix"))
+# Features that inject code past the stock cold-start copy end (0x408C2570).
+CAVE_FEATURES = POOL_FEATURES | {"raw-precapture"}
 
 # Non-overlapping signature offsets inside EG for auto-detecting features.
 FEATURE_PROBES = (
@@ -229,7 +231,7 @@ def verify_pair(
 
     # Verify every expected edit span from the verified blobs.
     spans: list[tuple[int, int]] = []
-    needs_pool = any(f in CAVE_FEATURES for f in chosen)
+    needs_pool = any(f in POOL_FEATURES for f in chosen)
     blobs_to_check = (["string-pool"] if needs_pool else []) + chosen
 
     for blob_name in blobs_to_check:
@@ -244,20 +246,13 @@ def verify_pair(
             spans.append((off, end))
 
     # Verify cold-start copy bound.
-    if needs_pool:
+    if any(f in CAVE_FEATURES for f in chosen):
         need(
             struct.unpack_from("<2I", new, COPYBOUND_LO_OFF) == (0xD2800008, 0xF2A81808),
             "Cold-start copy bound not set to 0x40C00000",
         )
         spans.append((COPYBOUND_LO_OFF, COPYBOUND_LO_OFF + 8))
         copy_bound = "0x40C00000"
-    elif "raw-precapture" in chosen:
-        need(
-            struct.unpack_from("<2I", new, COPYBOUND_LO_OFF) == (0xD29F2008, 0xF2A81188),
-            "Cold-start copy bound not set to 0x408CF900",
-        )
-        spans.append((COPYBOUND_LO_OFF, COPYBOUND_LO_OFF + 4))
-        copy_bound = "0x408CF900"
     else:
         need(
             struct.unpack_from("<2I", new, COPYBOUND_LO_OFF) == (0xD284AE08, 0xF2A81188),

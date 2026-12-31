@@ -1,8 +1,10 @@
 """Automated tests for the modular Nikon Z9 C5.32 patcher and verifier."""
 from __future__ import annotations
 
+import binascii
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -12,14 +14,23 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from features import PRESETS, build, selected_features
-from patches.z9.image import Image, decode_public_words, public_words
+from features import FEATURES, PRESETS, build, compatibility, selected_features
+from patches.z9.image import COPYBOUND_LO_OFF, EG_VA, Image, decode_public_words, load_blob, public_words
 from patches.z9.package import Package, sha
 from verify import verify_pair
 
 OFFICIAL = ROOT / "firmware" / "official" / "Z_9_0532.bin"
 FINAL35_SHA256 = "d4db760c7bb625fadbe06952b614380f720d4049b3b57b96ce0309d9f1a275d3"
 FINAL40_SHA256 = "9598a1830ff14d1bc65b02946e9fb0f7203c98ef3ce7fe68f0b7ca91bf5b27f6"
+
+STOCK_COPY_END = 0x408C2570
+ZEROED_WINDOW_START = 0x40C00000
+
+
+def copy_bound(eg: bytes) -> int:
+    """Decode the cold-start copy end address from its MOVZ/MOVK pair."""
+    lo, hi = struct.unpack_from("<2I", eg, COPYBOUND_LO_OFF)
+    return ((lo >> 5) & 0xFFFF) | (((hi >> 5) & 0xFFFF) << 16)
 
 
 class TestPureLogic(unittest.TestCase):
@@ -79,9 +90,9 @@ class TestOfficialZ9Firmware(unittest.TestCase):
 
     def test_individual_and_partial_combinations(self) -> None:
         cases = [
-            (["raw-precapture"], "05.32", "00", "0x408CF900", False),
+            (["raw-precapture"], "05.32", "00", "0x40C00000", False),
             (["af-models"], "05.32", "00", "0x408C2570", False),
-            (["raw-precapture", "af-models"], "05.33", "p0", "0x408CF900", False),
+            (["raw-precapture", "af-models"], "05.33", "p0", "0x40C00000", False),
             (["video-quality", "log-colour"], "05.33", "a1", "0x40C00000", True),
         ]
         for feats, ver, tag, expected_cb, expected_pool in cases:
@@ -97,12 +108,37 @@ class TestOfficialZ9Firmware(unittest.TestCase):
                 self.assertEqual(res["output_identity"], f"{ver}.{tag}")
                 self.assertEqual(res["output_eg_module"], mod)
 
+    def test_cold_start_copy_covers_all_injected_code(self) -> None:
+        # 05.92 bricked a real Z9: code was injected past the end of the cold-start copy.
+        for feature in FEATURES:
+            with self.subTest(feature=feature):
+                eg, _ = build(self.pkg.eg, "05.32", "00", [feature])
+                ends = [EG_VA + off + len(new) for off, new, _, _ in load_blob(feature)[0]]
+                injected = [end for end in ends if STOCK_COPY_END < end <= ZEROED_WINDOW_START]
+                self.assertGreaterEqual(copy_bound(eg), max(injected, default=STOCK_COPY_END))
+
+    def test_check_reports_the_copy_bound_that_is_built(self) -> None:
+        for feature in FEATURES:
+            with self.subTest(feature=feature):
+                eg, _ = build(self.pkg.eg, "05.32", "00", [feature])
+                profiles, _ = compatibility(self.pkg.eg, [feature])
+                reported = profiles["composition"]["cold_start_copy_bound"].split()[0]
+                self.assertEqual(int(reported, 16), copy_bound(eg))
+
+    def test_verify_rejects_truncated_precapture_copy_bound(self) -> None:
+        eg, _ = build(self.pkg.eg, "05.32", "00", ["raw-precapture", "af-models"])
+        bad_eg = bytearray(eg)
+        struct.pack_into("<2I", bad_eg, COPYBOUND_LO_OFF, 0xD29F2008, 0xF2A81188)  # 0x408CF900, as in 05.92
+        bad_eg[-2:] = binascii.crc_hqx(bad_eg[:-2], 0).to_bytes(2, "big")
+        packet, _ = self.pkg.replace_eg(bytes(bad_eg), "eg1990_053200.bi")
+        with self.assertRaisesRegex(ValueError, "copy bound"):
+            verify_pair(self.raw, packet, ["raw-precapture", "af-models"])
+
     def test_tampered_byte_rejected_by_verify(self) -> None:
         eg, _ = build(self.pkg.eg, "05.32", "00", ["af-models"])
         # Flip an undeclared byte inside EG and reseal properly so container CRCs pass.
         bad_eg = bytearray(eg)
         bad_eg[0x100] ^= 0xFF
-        import binascii
         bad_eg[-2:] = binascii.crc_hqx(bad_eg[:-2], 0).to_bytes(2, "big")
         packet, _ = self.pkg.replace_eg(bytes(bad_eg), "eg1990_053200.bi")
         with self.assertRaises(ValueError):
