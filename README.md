@@ -8,6 +8,10 @@ Nikon Z9 官方固件 **C5.32** 的非官方模块化修改工具：构建、独
 - 刷机前必读：[docs/recovery.md](docs/recovery.md)
 - 我们刷坏过一台 Z9，又救了回来：[事故记录](docs/incident-2026-12-28.md)
 
+[![视频：Z9 变砖 180 分钟，绕过第 79 步救活](https://i.ytimg.com/vi/ecVmMYWSLD4/hqdefault.jpg)](https://www.youtube.com/watch?v=ecVmMYWSLD4)
+
+▶ [在 YouTube 看变砖和救回的经过](https://www.youtube.com/watch?v=ecVmMYWSLD4)（中文，约 18 分钟）
+
 > **2026-12-31 之前的版本不要用来刷机。** 提交 `2626072` 之前，只选 `raw-precapture`，或只选它加 `af-models`（含 `photo` 预设）的固件，刷入后会不开机。请更新代码后重新构建。
 
 ## 目录
