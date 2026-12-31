@@ -1,6 +1,13 @@
-# Z9 固件开发工作区
+# Z9FirmwarePatch
 
-目标机型：Nikon Z9，官方固件 **C5.32**。本目录只做离线开发，不含刷机步骤。
+Nikon Z9 官方固件 **C5.32** 的非官方模块化修改工具：构建、独立校验、QEMU 测试和救砖工具。
+仓库不含尼康固件，需要自备官方 `Z_9_0532.bin`。与尼康无关，**刷机风险自负**。
+
+- **AI 助手从 [AGENTS.md](AGENTS.md) 开始**；人也可以从那里看“第一次上手”。
+- 做到哪了、哪些没验证：[docs/STATUS.md](docs/STATUS.md)
+- 刷机前必读：[docs/recovery.md](docs/recovery.md)
+
+> **2026-12-31 之前的版本不要用来刷机。** 提交 `2626072` 之前，只选 `raw-precapture`，或只选它加 `af-models`（含 `photo` 预设）的固件，刷入后会不开机。请更新代码后重新构建。
 
 ## 目录
 | 路径 | 内容 | 入库 |
@@ -12,8 +19,7 @@
 | `firmware/official/` | 官方 `Z_9_0532.bin` | 否 |
 | `Fenestra/` | 模块运行时与 SDK（`release/v1.0`） | 否 |
 | `refs/` | 参考源码：z9-qemu、NikonFirmwarePatch、z9-firmware-toolkit（已去除密钥文件） | 否 |
-| `modules/` | 我们自己的模块 | 是 |
-| `tools/` | 环境与 Ghidra 脚本 | 是 |
+| `tools/` | 模拟器测试、救砖、Ghidra 脚本 | 是 |
 | `ghidra/` | Ghidra 工程 | 否 |
 
 ## 模块化构建与校验（零密钥）
@@ -45,8 +51,8 @@ python3 verify.py firmware/official/Z_9_0532.bin out/z9_photo_0533/Z_9_0533.bin 
 python3 tests/test_z9_patcher.py -v
 ```
 
-可选 `--features`：
-- `raw-precapture`：C15/C30 HE/HE★ RAW 预拍摄 + 闪存提交修复（真机已验证）
+下面的“真机已验证”除另有说明外，都引自上游作者的记录。可选 `--features`：
+- `raw-precapture`：C15/C30 HE/HE★ RAW 预拍摄 + 闪存提交修复（我们的真机已验证 C15、C30 的 HE★）
 - `af-models`：五类 AF 优化模型 + QDATA Animal/Vehicle v2（真机已验证）
 - `video-quality`：H.265 五档码率（100/60/45/30/20%）+ ProRes 422 LT/Proxy 菜单（H.265 真机已验证，ProRes 码率仍 HQ）
 - `log-colour`：Log 三档色彩曲线（N-Log / S-Log3 / Log3G10，非持久化；真机已验证）
@@ -60,6 +66,7 @@ python3 tests/test_z9_patcher.py -v
 
 ## 编译模块
 ```bash
+git clone https://github.com/WonderLantern/Fenestra && git -C Fenestra checkout 00c83d8   # 首次；.venv 按其 README 建立
 source tools/env.sh
 cd Fenestra
 .venv/bin/python fenestra.py module examples/hello/module.c --id hello --target z9-c532 --output-dir build/hello-z9 --overwrite
@@ -67,6 +74,7 @@ cd Fenestra
 
 ## Ghidra
 主程序基址 `0x40160000`，处理器 `AARCH64:LE:64:v8A`。
+- 先取出主程序：`python3 tools/extract_main.py firmware/official/Z_9_0532.bin firmware/z9_c532_main.bin`
 - 导入并分析：`tools/ghidra/import_z9.sh firmware/z9_c532_main.bin`
 - 按地址反编译：`tools/ghidra/DecompAt.java`（参数：输出文件 地址...）
 
@@ -81,7 +89,8 @@ cd Fenestra
 
 ## 分析记录
 - [无损 RAW 预拍可行性研究](docs/feasibility-lossless-precapture.md)
-- [模拟器搭建与验证](docs/emulator.md)
+- [模拟器搭建与测试](docs/emulator.md)
+- [刷机准备与变砖恢复](docs/recovery.md)
 - [开发避坑规则](docs/dev-safety-rules.md)（改固件前先读）
 - [Ghidra 分析结果（2026-12-24）](docs/ghidra-analysis-2026-12-24.md)
 

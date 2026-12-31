@@ -22,13 +22,14 @@ Because this project adapts the modular patch/verify architecture and zero-key c
 
 1. **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** (commit `b01d1a6`, `GPL-3.0-only`)
    - Modular `patch.py` / `verify.py` / `features.py` architecture, zero-key XOR table recovery concept, and upstream Z8 RAW pre-capture / video / colour research.
-2. **z9-firmware-toolkit** (commit `a9cae9e`, `MIT License`)
+2. **[z9-firmware-toolkit](https://github.com/monolight-33/z9-firmware-toolkit)** (commit `a9cae9e`, `MIT License`)
    - Z9 C5.32 `base_v3` RAW pre-capture relocation, `FINAL35` 14-feature patch set, `FINAL40_OGTEST` Open Gate menu persistence override, and real-device freeze analysis (`docs/dev-safety-rules.md`).
 3. **[Nikon Hacker — nikon-firmware-tools](https://github.com/simeonpilgrim/nikon-firmware-tools/blob/main/Nikon-Patch/LocalUI/Package.cs)**
    - Referenced for studying the Nikon firmware container XOR indexing structure. Neither its source code nor any lookup tables are included in this repository.
 4. **External Development Tools (Not Bundled) / 外部开发工具（未随本仓库分发）**
    - **[WonderLantern/z9-qemu](https://github.com/WonderLantern/z9-qemu)** & **QEMU**: offline Z9 emulation environment referenced in `docs/emulator.md` and `tools/z9-qemu/`.
    - **Fenestra** (`release/v1.0`, commit `00c83d8`): module runtime & SDK referenced in `README.md`.
+   - **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** & **ZFlashCore** (`CC BY-NC-SA 4.0`): used by `tools/recovery/` through its command line only; none of its code is included.
    - These external projects remain under their respective licenses and are not redistributed here.
 
 ---

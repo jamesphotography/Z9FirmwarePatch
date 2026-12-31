@@ -14,3 +14,7 @@ sig_*.json
 .venv/
 __pycache__/
 .DS_Store
+nor_backup/
+*.raw
+*.NEF
+*.zplugin
