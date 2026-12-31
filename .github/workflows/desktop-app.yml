@@ -1,0 +1,48 @@
+name: Desktop app
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows-x64 }
+          - { os: macos-14, name: macOS-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # The official firmware is never uploaded, so tests that need it are skipped here.
+      - run: python tests/test_z9_patcher.py
+      - run: python tests/test_app.py
+      - run: python -m pip install -r app/requirements-build.txt
+      - run: python app/package.py
+      - name: Self-test and zip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process build/app/dist/Z9FirmwareBuilder/Z9FirmwareBuilder.exe -ArgumentList '--self-test' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'self-test timed out' }
+          if ($p.ExitCode -ne 0) { throw "self-test failed: $($p.ExitCode)" }
+          Compress-Archive build/app/dist/Z9FirmwareBuilder Z9FirmwareBuilder-${{ matrix.name }}.zip
+      - name: Self-test and zip (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          build/app/dist/Z9FirmwareBuilder.app/Contents/MacOS/Z9FirmwareBuilder --self-test
+          ditto -c -k --keepParent build/app/dist/Z9FirmwareBuilder.app Z9FirmwareBuilder-${{ matrix.name }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Z9FirmwareBuilder-${{ matrix.name }}
+          path: Z9FirmwareBuilder-${{ matrix.name }}.zip
+          if-no-files-found: error

@@ -19,6 +19,7 @@ mkdir -p firmware/official && cp /路径/Z_9_0532.bin firmware/official/
 shasum -a 256 firmware/official/Z_9_0532.bin   # 必须是 2f13e75d38cd5b65da5b1f21a7828bc8a65ab17dc4c1b435b040ee62d2ed1d81
 # 2. 测试（只需 Python 3.11+ 标准库，约 1 分钟）
 python3 tests/test_z9_patcher.py -v
+python3 tests/test_app.py
 ```
 没有官方固件时，涉及固件的测试会**跳过**，显示 OK 也不代表验证过。
 
@@ -40,6 +41,7 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 | `patches/z9/image.py` | 主程序编辑器、禁写区检查、版本号编码、补丁包读取 |
 | `patches/z9/blobs/*.z9p.gz` | 各功能的差异补丁，哈希登记在 `resources/blobs.json` |
 | `patch.py` / `verify.py` | 构建命令 / 独立校验 |
+| `app/` | 桌面打包工具：`core.py` 逻辑、`z9_builder.py` 窗口、`package.py` 打包 |
 | `tools/extract_main.py` | 取出解密后的主程序，给 QEMU 和 Ghidra 用 |
 | `tools/z9-qemu/` | 模拟器搭建和测试 |
 | `tools/recovery/` | 救砖：备份、生成计划、写回官方主程序 |
@@ -49,6 +51,7 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 
 ## 文档
 - [docs/STATUS.md](docs/STATUS.md)：现状、验证记录、未解决问题、下一步
+- [docs/desktop-app.md](docs/desktop-app.md)：桌面打包工具
 - [docs/emulator.md](docs/emulator.md)：搭建和使用 QEMU
 - [docs/recovery.md](docs/recovery.md)：刷机前准备、变砖后怎么救
 - [docs/incident-2026-12-28.md](docs/incident-2026-12-28.md)：05.92 变砖和救回的经过、教训
@@ -58,5 +61,5 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 
 ## 约定
 - 提交信息用 `类型: 中文说明`（fix、feat、docs、test、chore）。提交和推送前要得到用户同意。
-- 新功能要登记到 `FEATURES`、`FEATURE_INFO`、`verify.py` 和测试；`status` 如实填写。
+- 新功能要登记到 `FEATURES`、`FEATURE_INFO`、`app/core.py`、`verify.py` 和测试；`status` 如实填写。
 - 用了别人的代码或补丁，先确认许可证与 GPL-3.0 兼容，并写进 `NOTICE.md`。

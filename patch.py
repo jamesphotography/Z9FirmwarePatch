@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from typing import Callable
 
 sys.dont_write_bytecode = True
 
@@ -48,8 +49,21 @@ def _interactive_select() -> list[str]:
     return [FEATURES[int(p) - 1] for p in parts]
 
 
-def _git_provenance(root: Path) -> dict:
+def _read_official(firmware: Path) -> bytes:
+    require(firmware.is_file(), "Input must be a regular firmware file")
+    require(firmware.stat().st_size == PACKAGE_BYTES, f"Unsupported firmware length (expected {PACKAGE_BYTES} bytes)")
+    data = firmware.read_bytes()
+    require_official_input(data)
+    return data
+
+
+def _provenance(root: Path) -> dict:
     provenance: dict = {"source_commit": None, "source_tree_clean": None}
+    packaged = root / "app" / "build_info.json"  # written by app/package.py; packaged apps have no git checkout
+    if getattr(sys, "frozen", False):
+        if packaged.is_file():
+            provenance.update(json.loads(packaged.read_text(encoding="utf-8")))
+        return provenance
     try:
         commit = subprocess.check_output(
             ["git", "-C", str(root), "rev-parse", "HEAD"], stderr=subprocess.DEVNULL, text=True
@@ -65,6 +79,71 @@ def _git_provenance(root: Path) -> dict:
     except (OSError, subprocess.CalledProcessError):
         pass
     return provenance
+
+
+def build_files(
+    firmware: Path,
+    selected: list[str] | tuple[str, ...],
+    version: str,
+    tag: str,
+    output: Path,
+    progress: Callable[[str], None] | None = None,
+) -> dict:
+    """Build, independently verify, then write the package, checksum and manifest to a new directory.
+
+    Shared by the command line and the desktop app. `progress` receives "read", "compose", "verify", "write".
+    """
+    step = progress or (lambda name: None)
+    require(not output.exists(), "Output directory already exists; use a new directory")
+
+    step("read")
+    data = _read_official(firmware)
+    package = Package(data)
+
+    step("compose")
+    eg, report = build(package.eg, version, tag, selected)
+    module_name = "eg1990_" + version.replace(".", "") + tag + ".bi"
+    packet, checked = package.replace_eg(eg, module_name)
+    out_name = "Z_9_" + version.replace(".", "") + ".bin"
+
+    step("verify")
+    from verify import verify_pair
+
+    independent = verify_pair(data, packet, report["features"], expected_version=version, expected_tag=tag)
+
+    report.update(
+        provenance=_provenance(Path(__file__).resolve().parent),
+        status="BUILT_AND_LOCALLY_VERIFIED",
+        camera="Nikon Z 9",
+        input_sha256=package.sha256,
+        input_filename=firmware.name,
+        input_bytes=len(data),
+        output_sha256=sha(packet),
+        output_bytes=len(packet),
+        output_filename=out_name,
+        output_eg_sha256=sha(eg),
+        input_modules=package.modules,
+        output_modules=checked.modules,
+        independent_verification=independent,
+        scope="Selected features plus declared shared resources, identity, and checksums only; untested combinations require camera verification",
+    )
+
+    # Create output directory ONLY after full independent verification passes.
+    step("write")
+    output.mkdir(parents=True, exist_ok=False)
+    out_file = output / out_name
+    with out_file.open("xb") as f:
+        f.write(packet)
+        f.flush()
+        os.fsync(f.fileno())
+    require(sha(out_file.read_bytes()) == report["output_sha256"], "Output readback mismatch")
+    require(sha(firmware.read_bytes()) == package.sha256, "Input changed during build")
+    with (output / "SHA256SUMS.txt").open("x", encoding="utf-8") as f:
+        f.write(f"{report['output_sha256']}  {out_name}\n")
+    with (output / "manifest.json").open("x", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return report
 
 
 def main() -> None:
@@ -102,17 +181,9 @@ def main() -> None:
         require(a.check, "Choose --features, --preset, or --interactive explicitly")
         selected = list(PRESETS["final35"])
 
-    require(a.firmware.is_file(), "Input must be a regular firmware file")
-    require(a.firmware.stat().st_size == PACKAGE_BYTES, f"Unsupported firmware length (expected {PACKAGE_BYTES} bytes)")
-    if not a.check:
-        require(not a.output.exists(), "Output directory already exists; use a new directory")
-
-    data = a.firmware.read_bytes()
-    require_official_input(data)
-    package = Package(data)
-    profiles, identity = compatibility(package.eg, selected)
-
     if a.check:
+        package = Package(_read_official(a.firmware))
+        profiles, identity = compatibility(package.eg, selected)
         print(
             json.dumps(
                 {
@@ -130,56 +201,15 @@ def main() -> None:
         )
         return
 
-    eg, report = build(package.eg, a.version, a.tag, selected)
-    module_name = "eg1990_" + a.version.replace(".", "") + a.tag + ".bi"
-    packet, checked = package.replace_eg(eg, module_name)
-    out_name = "Z_9_" + a.version.replace(".", "") + ".bin"
-
-    from verify import verify_pair
-
-    independent = verify_pair(data, packet, selected, expected_version=a.version, expected_tag=a.tag)
-
-    root = Path(__file__).resolve().parent
-    report.update(
-        provenance=_git_provenance(root),
-        status="BUILT_AND_LOCALLY_VERIFIED",
-        camera="Nikon Z 9",
-        input_sha256=package.sha256,
-        input_filename=a.firmware.name,
-        input_bytes=len(data),
-        output_sha256=sha(packet),
-        output_bytes=len(packet),
-        output_filename=out_name,
-        output_eg_sha256=sha(eg),
-        input_modules=package.modules,
-        output_modules=checked.modules,
-        independent_verification=independent,
-        scope="Selected features plus declared shared resources, identity, and checksums only; untested combinations require camera verification",
-    )
-
-    # Create output directory ONLY after full independent verification passes.
-    a.output.mkdir(parents=True, exist_ok=False)
-    out_file = a.output / out_name
-    with out_file.open("xb") as f:
-        f.write(packet)
-        f.flush()
-        os.fsync(f.fileno())
-    require(sha(out_file.read_bytes()) == report["output_sha256"], "Output readback mismatch")
-    require(sha(a.firmware.read_bytes()) == package.sha256, "Input changed during build")
-    with (a.output / "SHA256SUMS.txt").open("x", encoding="utf-8") as f:
-        f.write(f"{report['output_sha256']}  {out_name}\n")
-    with (a.output / "manifest.json").open("x", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-
+    report = build_files(a.firmware, selected, a.version, a.tag, a.output)
     print(
         json.dumps(
             {
                 "status": report["status"],
-                "output": str(out_file),
+                "output": str(a.output / report["output_filename"]),
                 "sha256": report["output_sha256"],
                 "features": report["features"],
-                "input_identity": identity,
+                "input_identity": report["input_identity"],
                 "output_identity": report["output_identity"],
             },
             ensure_ascii=False,
