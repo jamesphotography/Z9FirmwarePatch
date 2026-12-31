@@ -6,6 +6,7 @@ Nikon Z9 官方固件 **C5.32** 的非官方模块化修改工具：构建、独
 - **AI 助手从 [AGENTS.md](AGENTS.md) 开始**；人也可以从那里看“第一次上手”。
 - 做到哪了、哪些没验证：[docs/STATUS.md](docs/STATUS.md)
 - 刷机前必读：[docs/recovery.md](docs/recovery.md)
+- 我们刷坏过一台 Z9，又救了回来：[事故记录](docs/incident-2026-12-28.md)
 
 > **2026-12-31 之前的版本不要用来刷机。** 提交 `2626072` 之前，只选 `raw-precapture`，或只选它加 `af-models`（含 `photo` 预设）的固件，刷入后会不开机。请更新代码后重新构建。
 
@@ -91,6 +92,7 @@ cd Fenestra
 - [无损 RAW 预拍可行性研究](docs/feasibility-lossless-precapture.md)
 - [模拟器搭建与测试](docs/emulator.md)
 - [刷机准备与变砖恢复](docs/recovery.md)
+- [变砖与救回的事故记录](docs/incident-2026-12-28.md)，附[当天的完整对话](docs/history/README.md)
 - [开发避坑规则](docs/dev-safety-rules.md)（改固件前先读）
 - [Ghidra 分析结果（2026-12-24）](docs/ghidra-analysis-2026-12-24.md)
 

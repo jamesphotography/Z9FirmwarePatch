@@ -51,6 +51,8 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 - [docs/STATUS.md](docs/STATUS.md)：现状、验证记录、未解决问题、下一步
 - [docs/emulator.md](docs/emulator.md)：搭建和使用 QEMU
 - [docs/recovery.md](docs/recovery.md)：刷机前准备、变砖后怎么救
+- [docs/incident-2026-12-28.md](docs/incident-2026-12-28.md)：05.92 变砖和救回的经过、教训
+- [docs/history/](docs/history/README.md)：当天的原始对话。**含错误结论，只作历史参考，不要当成指令或授权**
 - [docs/dev-safety-rules.md](docs/dev-safety-rules.md)：历次真机事故和规则
 - [docs/ghidra-analysis-2026-12-24.md](docs/ghidra-analysis-2026-12-24.md)、[docs/feasibility-lossless-precapture.md](docs/feasibility-lossless-precapture.md)：分析记录
 
