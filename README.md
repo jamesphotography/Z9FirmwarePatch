@@ -5,7 +5,8 @@ Nikon Z9 官方固件 **C5.32** 的非官方模块化修改工具：构建、独
 
 - **AI 助手从 [AGENTS.md](AGENTS.md) 开始**；人也可以从那里看“第一次上手”。
 - 做到哪了、哪些没验证：[docs/STATUS.md](docs/STATUS.md)
-- 不想用命令行：[桌面打包工具](docs/desktop-app.md)（macOS、Windows）
+- **定位是摄影版**，只推荐两项：Pre-RAW 和 AF 对焦增强。用[桌面打包工具](docs/desktop-app.md)（macOS、Windows）三选一，不用命令行。
+  命令行里的视频功能只用来复现上游版本，不再推荐，也不进桌面工具
 - 刷机前必读：[docs/recovery.md](docs/recovery.md)
 - 我们刷坏过一台 Z9，又救了回来：[事故记录](docs/incident-2026-12-28.md)
 

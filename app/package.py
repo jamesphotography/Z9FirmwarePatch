@@ -18,6 +18,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "build" / "app"
 NAME = "Z9FirmwareBuilder"
+PHOTO_FEATURES = ("raw-precapture", "af-models")  # video patches are not shipped in the app
 
 
 def git(*args: str) -> str:
@@ -35,7 +36,7 @@ def main() -> None:
     data = [
         (ROOT / "resources" / "input.json", "resources"),
         (ROOT / "resources" / "blobs.json", "resources"),
-        (ROOT / "patches" / "z9" / "blobs", "patches/z9/blobs"),
+        *((ROOT / "patches" / "z9" / "blobs" / f"{name}.z9p.gz", "patches/z9/blobs") for name in PHOTO_FEATURES),
         (ROOT / "LICENSE", "."),
         (ROOT / "NOTICE.md", "."),
         (info, "app"),

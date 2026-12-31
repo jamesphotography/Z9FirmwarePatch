@@ -41,7 +41,7 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 | `patches/z9/image.py` | 主程序编辑器、禁写区检查、版本号编码、补丁包读取 |
 | `patches/z9/blobs/*.z9p.gz` | 各功能的差异补丁，哈希登记在 `resources/blobs.json` |
 | `patch.py` / `verify.py` | 构建命令 / 独立校验 |
-| `app/` | 桌面打包工具：`core.py` 逻辑、`z9_builder.py` 窗口、`package.py` 打包 |
+| `app/` | 摄影版桌面打包工具：`core.py` 逻辑、`z9_builder.py` 窗口、`package.py` 打包 |
 | `tools/extract_main.py` | 取出解密后的主程序，给 QEMU 和 Ghidra 用 |
 | `tools/z9-qemu/` | 模拟器搭建和测试 |
 | `tools/recovery/` | 救砖：备份、生成计划、写回官方主程序 |
@@ -61,5 +61,6 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 
 ## 约定
 - 提交信息用 `类型: 中文说明`（fix、feat、docs、test、chore）。提交和推送前要得到用户同意。
-- 新功能要登记到 `FEATURES`、`FEATURE_INFO`、`app/core.py`、`verify.py` 和测试；`status` 如实填写。
+- 项目定位是**摄影版**：只有 `raw-precapture` 和 `af-models` 进桌面工具。视频功能只留在命令行里，用来复现上游版本，不再扩展。
+- 新功能要登记到 `FEATURES`、`FEATURE_INFO`、`verify.py` 和测试；`status` 如实填写。
 - 用了别人的代码或补丁，先确认许可证与 GPL-3.0 兼容，并写进 `NOTICE.md`。

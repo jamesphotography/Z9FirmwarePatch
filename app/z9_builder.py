@@ -24,7 +24,6 @@ if str(ROOT) not in sys.path:
 sys.dont_write_bytecode = True
 
 from app import core
-from features import FEATURES, PRESETS
 from patch import build_files
 from patches.z9.image import load_blob
 
@@ -57,17 +56,14 @@ class Builder(ttk.Frame):
             self.parent_dir = Path.home()
         self.result: Path | None = None
         self.busy = False
-        self.selected = set(PRESETS["photo"])
-        self.checks = {name: tk.BooleanVar(value=name in self.selected) for name in FEATURES}
+        self.choice = tk.StringVar(value=core.DEFAULT)
         self.accepted = tk.BooleanVar(value=False)
         self.controls: list[ttk.Widget] = []
 
-        root.title("Z9 固件构建器")
+        root.title(f"Z9 摄影版固件构建器 v{core.APP_VERSION}")
         root.resizable(False, False)
         base = tkfont.nametofont("TkDefaultFont")
         size = base.cget("size")
-        self.bold = base.copy()
-        self.bold.configure(weight="bold")
         self.head = base.copy()
         self.head.configure(weight="bold", size=size + (3 if size > 0 else -4))
         self._layout()
@@ -98,15 +94,14 @@ class Builder(ttk.Frame):
         self.firmware_label.pack(side="left")
 
         self._text(self, "2. 选择功能", self.head).pack(anchor="w")
-        for name in FEATURES:
-            title, what, known = core.DESCRIPTIONS[name]
-            box = ttk.Checkbutton(self, text=title, variable=self.checks[name], command=lambda n=name: self._toggle(n))
-            box.pack(anchor="w", pady=(6, 0))
-            self.controls.append(box)
-            self._text(self, what, wrap=WIDTH - 26).pack(anchor="w", padx=(26, 0))
-            self._text(self, known, colour="#808080", wrap=WIDTH - 26).pack(anchor="w", padx=(26, 0))
-        self.evidence_label = self._text(self, font=self.bold)
-        self.evidence_label.pack(anchor="w", pady=(10, 12))
+        for key, choice in core.CHOICES.items():
+            button = ttk.Radiobutton(self, text=choice.title, value=key, variable=self.choice)
+            button.pack(anchor="w", pady=(6, 0))
+            self.controls.append(button)
+            self._text(self, choice.what, wrap=WIDTH - 26).pack(anchor="w", padx=(26, 0))
+            colour = GOOD if choice.camera_tested else WARN
+            self._text(self, choice.known, colour=colour, wrap=WIDTH - 26).pack(anchor="w", padx=(26, 0))
+        self._text(self, core.NOT_TESTED, colour="#808080").pack(anchor="w", pady=(10, 12))
 
         self._text(self, "3. 生成", self.head).pack(anchor="w")
         row = ttk.Frame(self)
@@ -134,22 +129,11 @@ class Builder(ttk.Frame):
         self.status = self._text(self)
         self.status.pack(anchor="w", pady=(10, 0))
 
-    def _toggle(self, name: str) -> None:
-        self.selected = core.toggle(self.selected, name, self.checks[name].get())
-        for key, var in self.checks.items():
-            var.set(key in self.selected)
-        self._refresh()
-
     def _refresh(self) -> None:
-        if self.selected:
-            level, text = core.evidence(self.selected)
-            self.evidence_label.configure(text=text, foreground={"camera": GOOD, "qemu": WARN, "untested": BAD}[level])
-        else:
-            self.evidence_label.configure(text="请至少选择一项功能。", foreground=WARN)
         self.output_label.configure(text=f"保存到：{self.parent_dir}（自动新建文件夹）")
         for widget in self.controls:
             widget.state(["disabled" if self.busy else "!disabled"])
-        ready = bool(self.firmware and self.selected and self.accepted.get() and not self.busy)
+        ready = bool(self.firmware and self.accepted.get() and not self.busy)
         self.build_button.state(["!disabled" if ready else "disabled"])
         self.open_button.state(["!disabled" if self.result and not self.busy else "disabled"])
 
@@ -177,17 +161,17 @@ class Builder(ttk.Frame):
         self._refresh()
 
     def _build(self) -> None:
-        firmware, chosen, parent = self.firmware, core.ordered(self.selected), self.parent_dir
+        firmware, key, parent = self.firmware, self.choice.get(), self.parent_dir
         self.result = None
 
         def work():
             core.check_output_parent(parent)
-            out = core.output_dir(parent, datetime.now())
+            out = core.output_dir(parent, datetime.now(), key)
             report = build_files(
-                firmware, chosen, core.VERSION, core.TAG, out,
+                firmware, core.CHOICES[key].features, core.VERSION, core.TAG, out,
                 progress=lambda step: self.events.put(("step", step)),
             )
-            return out, report["output_sha256"]
+            return key, out, report["output_sha256"]
 
         self._run("built", work)
 
@@ -223,9 +207,9 @@ class Builder(ttk.Frame):
         elif kind == "firmware-failed":
             self.firmware_label.configure(text=str(value), foreground=BAD)
         elif kind == "built":
-            self.result, digest = value
+            key, self.result, digest = value
             self.status.configure(
-                text=f"✓ 已生成并通过独立校验：{core.OUTPUT_NAME}\nSHA-256：{digest}\n"
+                text=f"✓ 已生成“{core.CHOICES[key].title}”，通过独立校验：{core.OUTPUT_NAME}\nSHA-256：{digest}\n"
                 "这只说明文件正确，不代表刷机安全。刷机前先看“刷机前必读”，并准备好救砖卡。\n"
                 "文件名和相机里显示的版本号都与官方版相同，请勿混淆。",
                 foreground=GOOD,
@@ -241,7 +225,7 @@ class Builder(ttk.Frame):
 
 def self_test(args: list[str]) -> None:
     """Prove a packaged app contains everything it needs. Any failure gives a non-zero exit code."""
-    for name in ("string-pool", *FEATURES):
+    for name in core.CHOICES[core.DEFAULT].features:
         load_blob(name)
     root = tk.Tk()
     Builder(root)
@@ -250,7 +234,7 @@ def self_test(args: list[str]) -> None:
     if args:
         firmware, output = map(Path, args)
         core.check_firmware(firmware)
-        build_files(firmware, PRESETS["photo"], core.VERSION, core.TAG, output)
+        build_files(firmware, core.CHOICES[core.DEFAULT].features, core.VERSION, core.TAG, output)
 
 
 def main() -> None:
