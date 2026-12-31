@@ -31,6 +31,8 @@
 判断 RAW 预拍是否生效：
 `exiftool -ShootingMode -HighFrameRate -NEFCompression *.NEF`，应看到 `Pre-capture` 和 `C15`/`C30`。原厂 C30 只出 JPEG。
 
+用户的测试结果从 [Issues](https://github.com/jamesphotography/Z9FirmwarePatch/issues) 收集，方法见 [testing.md](testing.md)。核实后再写进上表，并注明“用户报告”。
+
 ## 未解决的问题
 1. **QEMU 偶发报错** `continuous native MCU reads ACK high`。同一固件重跑就通过。
    改版固件约 50 次出现 2 次，都在 qmenu 开着 `--probe` 时；原厂只跑了 7 次，没出现，还不能排除与补丁有关。

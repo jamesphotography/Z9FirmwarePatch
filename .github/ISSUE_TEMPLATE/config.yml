@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 相机开不了机？先看恢复说明
+    url: https://github.com/jamesphotography/Z9FirmwarePatch/blob/main/docs/recovery.md
+    about: 先取出电池，不要反复尝试开机。

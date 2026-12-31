@@ -51,6 +51,8 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 
 ## 文档
 - [docs/STATUS.md](docs/STATUS.md)：现状、验证记录、未解决问题、下一步
+- [docs/development.md](docs/development.md)：命令行用法、目录、编译和 Ghidra
+- [docs/testing.md](docs/testing.md)：给用户的测试指南
 - [docs/desktop-app.md](docs/desktop-app.md)：桌面打包工具
 - [docs/emulator.md](docs/emulator.md)：搭建和使用 QEMU
 - [docs/recovery.md](docs/recovery.md)：刷机前准备、变砖后怎么救

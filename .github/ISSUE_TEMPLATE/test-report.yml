@@ -1,0 +1,57 @@
+name: 测试反馈
+description: 正常和不正常的结果都欢迎
+title: "[测试] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里是公开的。请不要上传固件、闪存备份，或含序列号、位置信息的照片。
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 测了什么
+      options: [只测了打包工具，没有刷机, 刷进了相机]
+    validations: {required: true}
+  - type: dropdown
+    id: choice
+    attributes:
+      label: 用的哪个选项
+      options: [两个都刷, 只刷 Pre-RAW, 只刷 AF 对焦增强, 三个都生成过]
+    validations: {required: true}
+  - type: input
+    id: sha
+    attributes:
+      label: 生成文件的 SHA-256
+      description: 工具界面和 SHA256SUMS.txt 里都有
+    validations: {required: true}
+  - type: input
+    id: system
+    attributes:
+      label: 电脑系统和工具版本
+      placeholder: 例如 Windows 11、工具 v0.1
+    validations: {required: true}
+  - type: checkboxes
+    id: passed
+    attributes:
+      label: 哪些正常（只勾测过的）
+      options:
+        - label: 工具能打开并生成，SHA-256 与 README 一致
+        - label: 冷启动（取电池后开机）
+        - label: 普通拍照和回放
+        - label: C15 HE★ Pre-RAW
+        - label: C30 HE★ Pre-RAW
+        - label: C30 按住 5–10 秒后能停下
+        - label: HE 格式的 Pre-RAW
+        - label: 主体识别框
+        - label: 录像和回放
+  - type: dropdown
+    id: af
+    attributes:
+      label: AF 识别和原厂比
+      options: [没测, 更好, 差不多, 更差]
+  - type: textarea
+    id: details
+    attributes:
+      label: 具体情况
+      description: 哪里不正常、怎么触发、用的镜头和存储卡。AF 请写清怎么比较的，或注明“凭感觉”。
+    validations: {required: true}
