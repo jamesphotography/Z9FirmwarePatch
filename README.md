@@ -132,4 +132,6 @@ Windows 上把 `python3` 换成 `py`。不想开窗口，可以用[命令行](do
 - **程序代码、文档和除 AF 模型外的补丁**：GPL-3.0-only，见 [LICENSE](LICENSE)。
 - **AF 模型不属于 GPL**：可以装在自己的相机上使用，包括有偿拍摄；**不能出售，也不能放进收费固件、收费存储卡或收费刷机服务**。选了 AF 的成品固件同样受此限制。
 
-完整的来源和许可见 [NOTICE.md](NOTICE.md)。本仓库不包含尼康官方固件或密钥，与尼康无关。
+**AF 模型是怎么来的**：模型不是我们训练的。YCX81 等人在 [expeed7-models](https://github.com/YCX81/expeed7-models) 发布，上游 [z9-firmware-toolkit](https://github.com/monolight-33/z9-firmware-toolkit) 把它们放进 Z9 固件，我们再从这个上游项目带过来，权重没有改动。模型的版权属于原作者。
+
+作者如果对署名或分发方式有意见，请[开 Issue](https://github.com/jamesphotography/Z9FirmwarePatch/issues) 告诉我们。完整的来源和许可见 [NOTICE.md](NOTICE.md)。本仓库不包含尼康官方固件或密钥，与尼康无关。

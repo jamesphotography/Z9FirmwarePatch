@@ -39,6 +39,7 @@ Because this project adapts the modular patch/verify architecture and zero-key c
 | 自动模式动物 Auto animal | `QDATA_ANI_V2.BIN` | YCX81 | `1be1ce6e46203a1cbd9b422a4f4c695a121553b01034874aa1ba5b5b9431e82d` |
 | 自动模式车辆 Auto vehicle | `QDATA_VEH_V2.BIN` | YCX81 | `70e33d0ffe4d7abf89d7da9423f60b15fd84b1ad54a0674fcb9145ac267f9f0e` |
 
+- **Provenance / 来源**: we did not train these models. They were published in [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models), placed in the Z9 firmware by [z9-firmware-toolkit](https://github.com/monolight-33/z9-firmware-toolkit) (`a9cae9e`), and taken over from there by this repository. Copyright stays with the original authors; the toolkit's MIT license does not cover them. 模型不是我们训练的：由 YCX81/expeed7-models 发布，经上游 z9-firmware-toolkit 放进 Z9 固件，本仓库从该上游带入。版权属于原作者，不适用该工具包的 MIT 许可。
 - **License / 许可**: CC BY-NC-SA 4.0 plus a commercial photography exception. Full texts, unmodified: [LICENSE](LICENSES/expeed7-models/LICENSE), [EXCEPTIONS.md](LICENSES/expeed7-models/EXCEPTIONS.md), [NOTICE.md](LICENSES/expeed7-models/NOTICE.md).
 - **Changes / 改动**: the weights are unchanged. The 64-byte `Z8M1` file header of the five `PCNNP` files is left out, and the data is stored as a difference to the official firmware. 权重未改动；五个 `PCNNP` 文件去掉了 64 字节的文件头，并以相对官方固件的差异形式保存。
 - **Allowed / 可以**: using the models in your own camera, including for paid photography and filming. 在自己的相机上使用，包括有偿拍摄。
