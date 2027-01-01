@@ -36,6 +36,22 @@ class TestCore(unittest.TestCase):
     def test_only_the_combined_build_counts_as_camera_tested(self) -> None:
         self.assertEqual([k for k, c in core.CHOICES.items() if c.camera_tested], ["both"])
 
+    def test_package_carries_every_license_and_credits_the_af_models(self) -> None:
+        from app.package import license_data
+
+        bundled = {(source.relative_to(ROOT).as_posix(), target) for source, target in license_data()}
+        models = "LICENSES/expeed7-models"
+        self.assertEqual(
+            bundled,
+            {("LICENSE", "."), ("NOTICE.md", "."), *((f"{models}/{n}", models) for n in ("LICENSE", "EXCEPTIONS.md", "NOTICE.md"))},
+        )
+        for source, _ in license_data():
+            self.assertTrue(source.is_file(), source)
+        notice = (ROOT / "NOTICE.md").read_text(encoding="utf-8")
+        for name in ("YCX81/expeed7-models", "RdWing", "CC BY-NC-SA 4.0"):
+            self.assertIn(name, notice)
+        self.assertIn("YCX81", core.CHOICES["af"].what)
+
     def test_memory_card_is_refused_as_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             card = Path(tmp)

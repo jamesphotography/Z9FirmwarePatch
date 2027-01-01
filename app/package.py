@@ -25,6 +25,16 @@ def git(*args: str) -> str:
     return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
 
 
+def license_data() -> list[tuple[Path, str]]:
+    """License texts that must travel with every packaged app. The AF models have their own license."""
+    models = "LICENSES/expeed7-models"
+    return [
+        (ROOT / "LICENSE", "."),
+        (ROOT / "NOTICE.md", "."),
+        *((ROOT / models / name, models) for name in ("LICENSE", "EXCEPTIONS.md", "NOTICE.md")),
+    ]
+
+
 def main() -> None:
     shutil.rmtree(WORK, ignore_errors=True)
     WORK.mkdir(parents=True)
@@ -37,8 +47,7 @@ def main() -> None:
         (ROOT / "resources" / "input.json", "resources"),
         (ROOT / "resources" / "blobs.json", "resources"),
         *((ROOT / "patches" / "z9" / "blobs" / f"{name}.z9p.gz", "patches/z9/blobs") for name in PHOTO_FEATURES),
-        (ROOT / "LICENSE", "."),
-        (ROOT / "NOTICE.md", "."),
+        *license_data(),
         (info, "app"),
     ]
     command = [

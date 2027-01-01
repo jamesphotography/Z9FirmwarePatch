@@ -15,7 +15,7 @@
 | 功能 | 作用 | 现状 |
 |---|---|---|
 | **Pre-RAW** | C15、C30 高速连拍时，把按下快门之前的画面存成 RAW（HE、HE★）。原厂 C30 只能存 JPEG | HE★ 短连拍在真机上正常；HE 和长连拍没测过 |
-| **AF 对焦增强** | 替换人、动物、鸟、车、飞机的识别模型 | 真机上开机和拍照正常；**是否真的比原厂好，还没有对比过** |
+| **AF 对焦增强** | 替换人、动物、鸟、车、飞机的识别模型（[YCX81 等人制作](#许可与署名)） | 真机上开机和拍照正常；**是否真的比原厂好，还没有对比过** |
 
 三种选择，生成的文件是固定的，可以用 SHA-256 核对：
 
@@ -120,4 +120,16 @@ Windows 上把 `python3` 换成 `py`。不想开窗口，可以用[命令行](do
 | | [Ghidra 分析](docs/ghidra-analysis-2026-12-24.md)、[无损 RAW 预拍研究](docs/feasibility-lossless-precapture.md) |
 
 ## 许可与署名
-本项目整体继承并采用 **GPL-3.0-only** 许可（详见 [LICENSE](LICENSE)），并保留所有上游项目（`NikonFirmwarePatch`、`z9-firmware-toolkit` 等）的版权与许可声明（详见 [NOTICE.md](NOTICE.md)）。本仓库不包含任何尼康官方固件或密钥。
+这个项目建立在别人的工作之上，感谢：
+
+| 内容 | 作者 | 许可 |
+|---|---|---|
+| **AF 对焦模型** | [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)（YCX81；车辆模型由 RdWing 校准） | **CC BY-NC-SA 4.0**，另有摄影例外 |
+| **Pre-RAW**、构建和校验的架构 | [XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)（Xinmiao Zhao 及贡献者） | GPL-3.0 |
+| 以上功能在 Z9 C5.32 上的移植 | [monolight-33/z9-firmware-toolkit](https://github.com/monolight-33/z9-firmware-toolkit) | MIT |
+| Z9 模拟器 | [WonderLantern/z9-qemu](https://github.com/WonderLantern/z9-qemu)（只用于测试，不随工具提供） | GPL-2.0 |
+
+- **程序代码、文档和除 AF 模型外的补丁**：GPL-3.0-only，见 [LICENSE](LICENSE)。
+- **AF 模型不属于 GPL**：可以装在自己的相机上使用，包括有偿拍摄；**不能出售，也不能放进收费固件、收费存储卡或收费刷机服务**。选了 AF 的成品固件同样受此限制。
+
+完整的来源和许可见 [NOTICE.md](NOTICE.md)。本仓库不包含尼康官方固件或密钥，与尼康无关。

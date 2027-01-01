@@ -66,4 +66,5 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 - 项目定位是**摄影版**：只有 `raw-precapture` 和 `af-models` 进桌面工具。视频功能只留在命令行里，用来复现上游版本，不再扩展。
 - 不发布 Mac 打包文件，也不做 Mac 签名公证：Mac 用户从源码运行或自己打包。
 - 新功能要登记到 `FEATURES`、`FEATURE_INFO`、`verify.py` 和测试；`status` 如实填写。
-- 用了别人的代码或补丁，先确认许可证与 GPL-3.0 兼容，并写进 `NOTICE.md`。
+- 用了别人的代码、补丁或模型，先查到**最初的作者**和许可证，写进 `NOTICE.md`，不能只看中间项目的许可证。代码须与 GPL-3.0 兼容。
+- AF 模型是 CC BY-NC-SA 4.0（YCX81/expeed7-models），不是 GPL。分发时必须带上 `LICENSES/expeed7-models/`，不得用于收费分发。

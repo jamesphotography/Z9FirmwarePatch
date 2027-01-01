@@ -2,9 +2,13 @@
 
 ## License & Copyright Inheritance / 许可与版权继承
 
-This repository (`Z9FirmwarePatch`) is licensed as a whole under **GNU General Public License v3.0 only (`GPL-3.0-only`)**; see [LICENSE](LICENSE).
+The **program code, documentation and every patch except the AF models** in this repository (`Z9FirmwarePatch`) are licensed under **GNU General Public License v3.0 only (`GPL-3.0-only`)**; see [LICENSE](LICENSE). Files that state another license keep it.
 
-Because this project adapts the modular patch/verify architecture and zero-key container recovery design from **NikonFirmwarePatch** (`GPL-3.0-only`) and incorporates Z9 C5.32 feature diff data derived from **z9-firmware-toolkit** (`MIT`, GPLv3-compatible), the combined work inherits **GPL-3.0-only** while preserving all upstream copyright and permission notices below.
+The **AF model weights are not under the GPL**. They are the work of `YCX81` and contributors, under **CC BY-NC-SA 4.0** with a photography exception; see the next section.
+
+本仓库的**程序代码、文档以及除 AF 模型外的补丁**采用 GPL-3.0-only，文件内另有许可说明的从其说明。**AF 模型权重不属于 GPL 范围**，它们是 `YCX81` 及贡献者的作品，采用带摄影例外的 CC BY-NC-SA 4.0，见下一节。
+
+Because this project adapts the modular patch/verify architecture and zero-key container recovery design from **NikonFirmwarePatch** (`GPL-3.0-only`) and incorporates Z9 C5.32 feature diff data derived from **z9-firmware-toolkit** (`MIT`, GPLv3-compatible), the code inherits **GPL-3.0-only** while preserving all upstream copyright and permission notices below.
 
 - **NikonFirmwarePatch** (`GPL-3.0-only`):
   `Copyright (C) 2026 Xinmiao Zhao and contributors`
@@ -18,15 +22,46 @@ Because this project adapts the modular patch/verify architecture and zero-key c
 
 ---
 
+## AF Models / AF 对焦模型（CC BY-NC-SA 4.0）
+
+`patches/z9/blobs/af-models.z9p.gz`, and any firmware built with `af-models`, contains seven model files from **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**:
+`Copyright (c) 2026 YCX81 and repository contributors`.
+
+`patches/z9/blobs/af-models.z9p.gz` 以及选用了 `af-models` 的固件，包含上述仓库的七个模型：
+
+| 用途 / Use | 文件 / File | 作者 / Author | SHA-256 |
+|---|---|---|---|
+| 人 People | `PCNNP700.BIN` | YCX81 | `f5b0800857bbe9aacd9e4ae0ff8da704c2f79c941d11779a7a06bc94450df556` |
+| 动物 Animal | `PCNNP740.BIN` | YCX81 | `7601c2aa6877a81c729c79a21ca12973ab5905f1f440818b9fd9cb29e3d15d1b` |
+| 鸟 Bird | `PCNNP744_V4.BIN` | YCX81 | `e8bdffbbd230db63e8e8d451afa4377cdabfc5ac3d24ea759d97af158d12694a` |
+| 车 Vehicle | `PCNNP750_CAL.BIN` | RdWing（校准 calibration），基于 based on YCX81 | `a5f1bb540d83d3dc44338e595feca75d4634e9330ff0986d0fc70d9d7f150d0c` |
+| 飞机 Airplane | `PCNNP754.BIN` | YCX81 | `ebfdf5c2a568799c7ecc74f3bfd0fadc8c0f325c96d1368c0e90c8034b332682` |
+| 自动模式动物 Auto animal | `QDATA_ANI_V2.BIN` | YCX81 | `1be1ce6e46203a1cbd9b422a4f4c695a121553b01034874aa1ba5b5b9431e82d` |
+| 自动模式车辆 Auto vehicle | `QDATA_VEH_V2.BIN` | YCX81 | `70e33d0ffe4d7abf89d7da9423f60b15fd84b1ad54a0674fcb9145ac267f9f0e` |
+
+- **License / 许可**: CC BY-NC-SA 4.0 plus a commercial photography exception. Full texts, unmodified: [LICENSE](LICENSES/expeed7-models/LICENSE), [EXCEPTIONS.md](LICENSES/expeed7-models/EXCEPTIONS.md), [NOTICE.md](LICENSES/expeed7-models/NOTICE.md).
+- **Changes / 改动**: the weights are unchanged. The 64-byte `Z8M1` file header of the five `PCNNP` files is left out, and the data is stored as a difference to the official firmware. 权重未改动；五个 `PCNNP` 文件去掉了 64 字节的文件头，并以相对官方固件的差异形式保存。
+- **Allowed / 可以**: using the models in your own camera, including for paid photography and filming. 在自己的相机上使用，包括有偿拍摄。
+- **Not allowed / 不可以**: selling the models, or putting them in paid firmware, paid memory cards or paid flashing services. 出售模型，或把它们放进收费固件、收费存储卡、收费刷机服务。
+- **Redistribution / 再分发**: keep the credit and these license files, and share adapted weights under the same license. 保留署名和以上许可文件；改过的权重须以相同许可分享。
+
+> **Correction / 更正（2027-01-01）**：Earlier versions of this repository and the first `v5.32-photo-v0.1` packages did not credit the models and described everything as GPL-3.0. That was wrong; this section applies to them as well.
+> 本仓库的早期版本和最初的 `v5.32-photo-v0.1` 下载包没有为模型署名，并把全部内容写成 GPL-3.0。这是错误的，以本节为准。
+
+---
+
 ## Upstream Projects & References / 上游项目与参考来源
 
 1. **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** (commit `b01d1a6`, `GPL-3.0-only`)
    - Modular `patch.py` / `verify.py` / `features.py` architecture, zero-key XOR table recovery concept, and upstream Z8 RAW pre-capture / video / colour research.
+   - **Pre-RAW (`raw-precapture`) is derived from its `z8precapture/firmware.c`**, moved to Z9 C5.32 by z9-firmware-toolkit. Pre-RAW 源自它的 `z8precapture/firmware.c`，由 z9-firmware-toolkit 移植到 Z9。
 2. **[z9-firmware-toolkit](https://github.com/monolight-33/z9-firmware-toolkit)** (commit `a9cae9e`, `MIT License`)
-   - Z9 C5.32 `base_v3` RAW pre-capture relocation, `FINAL35` 14-feature patch set, `FINAL40_OGTEST` Open Gate menu persistence override, and real-device freeze analysis (`docs/dev-safety-rules.md`).
-3. **[Nikon Hacker — nikon-firmware-tools](https://github.com/simeonpilgrim/nikon-firmware-tools/blob/main/Nikon-Patch/LocalUI/Package.cs)**
+   - Port of Pre-RAW and placement of the AF models on Z9 C5.32. `base_v3` RAW pre-capture relocation, `FINAL35` 14-feature patch set, `FINAL40_OGTEST` Open Gate menu persistence override, and real-device freeze analysis (`docs/dev-safety-rules.md`).
+3. **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** (`CC BY-NC-SA 4.0` + exception)
+   - The AF models; see the section above. AF 对焦模型，见上一节。
+4. **[Nikon Hacker — nikon-firmware-tools](https://github.com/simeonpilgrim/nikon-firmware-tools/blob/main/Nikon-Patch/LocalUI/Package.cs)**
    - Referenced for studying the Nikon firmware container XOR indexing structure. Neither its source code nor any lookup tables are included in this repository.
-4. **External Development Tools (Not Bundled) / 外部开发工具（未随本仓库分发）**
+5. **External Development Tools (Not Bundled) / 外部开发工具（未随本仓库分发）**
    - **[WonderLantern/z9-qemu](https://github.com/WonderLantern/z9-qemu)** & **QEMU**: offline Z9 emulation environment referenced in `docs/emulator.md` and `tools/z9-qemu/`.
    - **Fenestra** (`release/v1.0`, commit `00c83d8`): module runtime & SDK referenced in `README.md`.
    - **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** & **ZFlashCore** (`CC BY-NC-SA 4.0`): used by `tools/recovery/` through its command line only; none of its code is included.
@@ -36,7 +71,7 @@ Because this project adapts the modular patch/verify architecture and zero-key c
 
 ## Preserved MIT Notice (z9-firmware-toolkit)
 
-The Z9 C5.32 feature diff data in `patches/z9/blobs/` incorporates patch data derived from `z9-firmware-toolkit`, originally distributed under the MIT License:
+Apart from the AF model weights, the Z9 C5.32 feature diff data in `patches/z9/blobs/` incorporates patch data derived from `z9-firmware-toolkit`, originally distributed under the MIT License:
 
 ```text
 MIT License
