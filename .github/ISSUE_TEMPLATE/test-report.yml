@@ -28,7 +28,7 @@ body:
     id: system
     attributes:
       label: 电脑系统和工具版本
-      placeholder: 例如 Windows 11、工具 v0.1
+      placeholder: 例如 Windows 11、下载版 v0.1；或 macOS 15、从源码运行
     validations: {required: true}
   - type: checkboxes
     id: passed

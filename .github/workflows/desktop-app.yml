@@ -36,12 +36,11 @@ jobs:
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'self-test timed out' }
           if ($p.ExitCode -ne 0) { throw "self-test failed: $($p.ExitCode)" }
           Compress-Archive build/app/dist/Z9FirmwareBuilder Z9FirmwareBuilder-${{ matrix.name }}.zip
-      - name: Self-test and zip (macOS)
+      - name: Self-test (macOS, build check only, not distributed)
         if: runner.os == 'macOS'
-        run: |
-          build/app/dist/Z9FirmwareBuilder.app/Contents/MacOS/Z9FirmwareBuilder --self-test
-          ditto -c -k --keepParent build/app/dist/Z9FirmwareBuilder.app Z9FirmwareBuilder-${{ matrix.name }}.zip
+        run: build/app/dist/Z9FirmwareBuilder.app/Contents/MacOS/Z9FirmwareBuilder --self-test
       - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
         with:
           name: Z9FirmwareBuilder-${{ matrix.name }}
           path: Z9FirmwareBuilder-${{ matrix.name }}.zip

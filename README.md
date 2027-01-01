@@ -3,7 +3,7 @@
 给 Nikon Z9 官方固件 **C5.32** 加两项照片功能：**Pre-RAW** 和 **AF 对焦增强**。不改视频。
 这是非官方的实验项目，与尼康无关。
 
-**[下载工具（macOS、Windows）](https://github.com/jamesphotography/Z9FirmwarePatch/releases)** · [测试指南](docs/testing.md) · [提交测试结果](https://github.com/jamesphotography/Z9FirmwarePatch/issues/new/choose) · [变砖怎么救](docs/recovery.md)
+**[怎么用](#怎么用)** · [Windows 版下载](https://github.com/jamesphotography/Z9FirmwarePatch/releases) · [测试指南](docs/testing.md) · [提交测试结果](https://github.com/jamesphotography/Z9FirmwarePatch/issues/new/choose) · [变砖怎么救](docs/recovery.md)
 
 > ## ⚠️ 先看这里
 > - 刷改版固件**可能让相机开不了机**，也可能影响保修。风险由你自己承担。
@@ -29,11 +29,29 @@
 
 ## 怎么用
 
-### 1. 下载
-- **工具**：到 [Releases](https://github.com/jamesphotography/Z9FirmwarePatch/releases) 下载对应系统的 zip，完整解压。
-  - macOS 只支持 Apple 芯片。首次打开会被拦截：先双击一次，再到“系统设置 → 隐私与安全性”点“仍要打开”。
-  - Windows 运行 `Z9FirmwareBuilder.exe`。弹出 SmartScreen 时点“更多信息 → 仍要运行”。
-- **官方固件**：到尼康官网下载 Z 9 的 C5.32，得到 `Z_9_0532.bin`。我们不提供尼康固件，工具也只认这个版本。
+### 1. 准备官方固件和工具
+**官方固件**：到尼康官网下载 Z 9 的 C5.32，得到 `Z_9_0532.bin`。我们不提供尼康固件，工具也只认这个版本。
+
+**工具**：任选一种。我们不提供 Mac 版的打包文件，Mac 请用前两种。
+
+**A. 让 AI 助手帮你做**（Claude Code、Codex 等能在电脑上运行命令的工具）。把路径改成你的，然后发给它：
+```text
+把 https://github.com/jamesphotography/Z9FirmwarePatch 克隆到本地，先读 AGENTS.md。
+我的官方固件在：/路径/Z_9_0532.bin
+请检查 Python 是否为 3.11 以上，运行测试，然后打开 app/z9_builder.py 的窗口让我自己选。
+只在电脑上生成文件，不要刷机，不要碰存储卡。
+```
+想要能双击打开的应用，就再说一句“按 docs/desktop-app.md 帮我打包”。
+
+**B. 自己用 Python 运行**。先装 [python.org](https://www.python.org/downloads/) 的 Python 3.11 或更新版本，不用装别的库：
+```bash
+git clone https://github.com/jamesphotography/Z9FirmwarePatch
+cd Z9FirmwarePatch
+python3 app/z9_builder.py
+```
+Windows 上把 `python3` 换成 `py`。不想开窗口，可以用[命令行](docs/desktop-app.md#命令行)；想自己打包，看[打包说明](docs/desktop-app.md#自己打包)。
+
+**C. Windows 下载即用**。到 [Releases](https://github.com/jamesphotography/Z9FirmwarePatch/releases) 下载 zip，完整解压，运行 `Z9FirmwareBuilder.exe`。弹出 SmartScreen 时点“更多信息 → 仍要运行”。
 
 ### 2. 生成固件
 <img src="docs/images/desktop-app.png" width="520" alt="Z9 摄影版固件构建器界面">
@@ -95,7 +113,7 @@
 ## 全部文档
 | 给用户 | 给开发者和 AI 助手 |
 |---|---|
-| [桌面工具说明](docs/desktop-app.md) | [AGENTS.md](AGENTS.md)：从这里开始 |
+| [打包工具说明](docs/desktop-app.md) | [AGENTS.md](AGENTS.md)：从这里开始 |
 | [测试指南](docs/testing.md) | [现状与未解决的问题](docs/STATUS.md) |
 | [刷机准备与变砖恢复](docs/recovery.md) | [开发说明](docs/development.md)：命令行、目录、编译 |
 | [事故记录](docs/incident-2026-12-28.md) | [开发避坑规则](docs/dev-safety-rules.md)、[模拟器](docs/emulator.md) |

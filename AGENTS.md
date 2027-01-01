@@ -64,5 +64,6 @@ tools/z9-qemu/test_firmware.sh out/新目录/Z_9_0532.bin 3    # 需先按 docs/
 ## 约定
 - 提交信息用 `类型: 中文说明`（fix、feat、docs、test、chore）。提交和推送前要得到用户同意。
 - 项目定位是**摄影版**：只有 `raw-precapture` 和 `af-models` 进桌面工具。视频功能只留在命令行里，用来复现上游版本，不再扩展。
+- 不发布 Mac 打包文件，也不做 Mac 签名公证：Mac 用户从源码运行或自己打包。
 - 新功能要登记到 `FEATURES`、`FEATURE_INFO`、`verify.py` 和测试；`status` 如实填写。
 - 用了别人的代码或补丁，先确认许可证与 GPL-3.0 兼容，并写进 `NOTICE.md`。
